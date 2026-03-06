@@ -1,0 +1,13 @@
+-r requirements.txt
+
+# ── Extended test tooling ──
+pytest-xdist>=3.3.0       # parallel test execution
+pytest-timeout>=2.1.0     # per-test timeout enforcement
+pytest-benchmark>=4.0.0   # latency benchmark tests
+
+# ── Mutation testing ──
+mutmut>=2.4.0              # mutation testing for contract tests
+
+# ── Notebook exploration ──
+jupyter>=1.0.0
+ipykernel>=6.0.0

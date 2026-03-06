@@ -1,0 +1,3 @@
+# Baseline JSON files are stored here after evaluation runs.
+# They are excluded from git by .gitignore.
+# Run: python scripts/record_baseline.py --dataset datasets/golden.jsonl

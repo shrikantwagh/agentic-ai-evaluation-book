@@ -1,0 +1,76 @@
+name: Contract Test Suite
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+env:
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  CI_MODE: fast
+
+jobs:
+  # ── Fast gate: runs on every PR, < 60 seconds ──
+  tier1-gates:
+    name: "Tier 1 — Security Gates (PR)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Run Tier 1 contract tests
+        run: |
+          pytest tests/test_knowledge.py tests/test_agent.py \
+                 tests/security/test_adversarial.py \
+                 -m "tier1" --tb=short -q
+      - name: CI gate runner (Tier 1 only)
+        run: python ci/enforce_gates.py --tier 1
+
+  # ── Full contract suite: runs on push to main ──
+  full-contracts:
+    name: "Full Contract Suite (main)"
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Run all contract tests
+        run: pytest tests/ --tb=short -q --ignore=tests/test_judge.py
+      - name: CI gate runner (all tiers)
+        run: python ci/enforce_gates.py
+      - name: Coverage report
+        run: |
+          pip install pytest-cov
+          pytest tests/ --cov=rag_app --cov-report=term-missing -q \
+                 --ignore=tests/test_judge.py
+
+  # ── Nightly: full evaluation + LLM judge ──
+  nightly-evaluation:
+    name: "Nightly Evaluation Run"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Full evaluation (with LLM judge)
+        env:
+          ENABLE_LLM_JUDGE: "true"
+        run: |
+          python scripts/run_evaluation.py \
+            --dataset datasets/golden.jsonl \
+            --output datasets/baselines/nightly.json \
+            --judge
+      - name: Check for quality regression
+        run: python ci/enforce_gates.py --tier 2 --include-slow
+

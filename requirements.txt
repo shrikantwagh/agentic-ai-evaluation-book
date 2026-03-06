@@ -1,0 +1,29 @@
+# ── Core testing ──
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.1.0
+
+# ── HTTP / API clients ──
+httpx>=0.25.0
+anthropic>=0.25.0
+
+# ── Data & serialization ──
+pydantic>=2.5.0
+
+# ── Observability ──
+opentelemetry-api>=1.20.0
+opentelemetry-sdk>=1.20.0
+opentelemetry-exporter-otlp>=1.20.0
+
+# ── Fuzzing / mutation ──
+hypothesis>=6.88.0
+
+# ── Optional: local embedding (for retrieval tests without API calls) ──
+# sentence-transformers>=2.2.0  # uncomment if running embedding tests locally
+
+# ── Optional: vector store (for integration tests) ──
+# chromadb>=0.4.0               # uncomment for full vector store integration tests
+
+# ── CI / tooling ──
+ruff>=0.1.0
+mypy>=1.7.0
